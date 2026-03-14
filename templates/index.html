@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% block title %}Study Planner – Organise Your Studies{% endblock %}
+{% block content %}
+<section class="hero">
+  <div class="hero-text">
+    <h1>Your Personal Study Planner</h1>
+    <p>Track assignments, manage deadlines, and stay on top of your studies with ease.</p>
+    <div class="hero-actions">
+      <a href="{{ url_for('register') }}" class="btn btn-primary">Get Started Free</a>
+      <a href="{{ url_for('login') }}" class="btn btn-outline">Log In</a>
+    </div>
+  </div>
+  <div class="hero-image">📖</div>
+</section>
+
+<section class="features">
+  <div class="feature-card">
+    <div class="feature-icon">📋</div>
+    <h3>Assignment Tracker</h3>
+    <p>Add, edit, and manage all your assignments in one place with priorities and subjects.</p>
+  </div>
+  <div class="feature-card">
+    <div class="feature-icon">📅</div>
+    <h3>Calendar View</h3>
+    <p>Visualise all your deadlines on an interactive monthly calendar.</p>
+  </div>
+  <div class="feature-card">
+    <div class="feature-icon">📊</div>
+    <h3>Progress Tracking</h3>
+    <p>Monitor your completion rates per subject and week.</p>
+  </div>
+  <div class="feature-card">
+    <div class="feature-icon">🔔</div>
+    <h3>Smart Notifications</h3>
+    <p>Get alerted about overdue tasks and upcoming deadlines.</p>
+  </div>
+</section>
+{% endblock %}

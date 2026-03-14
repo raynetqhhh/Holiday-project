@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>{% block title %}Study Planner{% endblock %}</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}" />
+</head>
+<body>
+  <!-- Navbar -->
+  <nav class="navbar">
+    <a class="navbar-brand" href="{{ url_for('index') }}">
+      📚 Study Planner
+    </a>
+    <button class="nav-toggle" id="navToggle" aria-label="Toggle navigation">&#9776;</button>
+    <ul class="nav-links" id="navLinks">
+      {% if session.get('user_id') %}
+        <li><a href="{{ url_for('dashboard') }}" {% if request.endpoint == 'dashboard' %}class="active"{% endif %}>Dashboard</a></li>
+        <li><a href="{{ url_for('assignments') }}" {% if request.endpoint in ('assignments','add_assignment','edit_assignment') %}class="active"{% endif %}>Assignments</a></li>
+        <li><a href="{{ url_for('calendar') }}" {% if request.endpoint == 'calendar' %}class="active"{% endif %}>Calendar</a></li>
+        <li><a href="{{ url_for('progress') }}" {% if request.endpoint == 'progress' %}class="active"{% endif %}>Progress</a></li>
+        <li class="nav-user">
+          <span>👤 {{ session.get('username') }}</span>
+          <a href="{{ url_for('logout') }}" class="btn-link">Logout</a>
+        </li>
+        <li id="notif-bell" class="notif-bell" title="Notifications">
+          🔔 <span class="notif-badge" id="notifCount" style="display:none">0</span>
+        </li>
+      {% else %}
+        <li><a href="{{ url_for('login') }}">Login</a></li>
+        <li><a href="{{ url_for('register') }}">Register</a></li>
+      {% endif %}
+    </ul>
+  </nav>
+
+  <!-- Notification dropdown -->
+  {% if session.get('user_id') %}
+  <div class="notif-dropdown" id="notifDropdown" style="display:none">
+    <div class="notif-header">Notifications</div>
+    <div id="notifBody"><p class="notif-empty">Loading…</p></div>
+  </div>
+  {% endif %}
+
+  <!-- Flash messages -->
+  <div class="flash-container">
+    {% for cat, msg in get_flashed_messages(with_categories=true) %}
+      <div class="alert alert-{{ cat }}">
+        {{ msg }}
+        <button class="alert-close" onclick="this.parentElement.remove()">×</button>
+      </div>
+    {% endfor %}
+  </div>
+
+  <!-- Page content -->
+  <main class="main-content">
+    {% block content %}{% endblock %}
+  </main>
+
+  <footer class="footer">
+    <p>© 2025 Study Planner &mdash; Stay organised, stay ahead.</p>
+  </footer>
+
+  <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+  {% block scripts %}{% endblock %}
+</body>
+</html>

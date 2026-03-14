@@ -1,0 +1,132 @@
+{% extends "base.html" %}
+{% block title %}Calendar – Study Planner{% endblock %}
+{% block content %}
+<div class="page-header">
+  <h1>📅 Assignment Calendar</h1>
+  <a href="{{ url_for('add_assignment') }}" class="btn btn-primary">+ Add Assignment</a>
+</div>
+
+<div class="card">
+  <div class="calendar-controls">
+    <button id="prevMonth" class="btn btn-outline btn-sm">◀ Prev</button>
+    <h2 id="calTitle"></h2>
+    <button id="nextMonth" class="btn btn-outline btn-sm">Next ▶</button>
+  </div>
+  <div class="calendar-legend">
+    <span class="legend-item legend-high">High priority</span>
+    <span class="legend-item legend-medium">Medium priority</span>
+    <span class="legend-item legend-low">Low priority</span>
+    <span class="legend-item legend-done">Completed</span>
+  </div>
+  <div id="calendar" class="calendar-grid"></div>
+</div>
+
+<!-- Event detail modal -->
+<div id="eventModal" class="modal" style="display:none">
+  <div class="modal-content">
+    <button class="modal-close" id="modalClose">×</button>
+    <h3 id="modalTitle"></h3>
+    <p id="modalSubject"></p>
+    <p id="modalDate"></p>
+    <p id="modalStatus"></p>
+    <a id="modalEdit" href="#" class="btn btn-primary btn-sm">Edit</a>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+var EVENTS = {{ events_json | tojson }};
+
+(function() {
+  var now = new Date();
+  var currentYear  = now.getFullYear();
+  var currentMonth = now.getMonth(); // 0-based
+
+  function pad(n) { return n < 10 ? '0' + n : '' + n; }
+
+  function renderCalendar(year, month) {
+    var title = document.getElementById('calTitle');
+    var grid  = document.getElementById('calendar');
+
+    var monthNames = ['January','February','March','April','May','June',
+                      'July','August','September','October','November','December'];
+    title.textContent = monthNames[month] + ' ' + year;
+
+    var firstDay = new Date(year, month, 1).getDay(); // 0=Sun
+    var daysInMonth = new Date(year, month + 1, 0).getDate();
+
+    // Group events by date string
+    var eventsByDate = {};
+    EVENTS.forEach(function(e) {
+      if (!eventsByDate[e.start]) eventsByDate[e.start] = [];
+      eventsByDate[e.start].push(e);
+    });
+
+    var html = '<div class="cal-day-header">Sun</div><div class="cal-day-header">Mon</div>' +
+               '<div class="cal-day-header">Tue</div><div class="cal-day-header">Wed</div>' +
+               '<div class="cal-day-header">Thu</div><div class="cal-day-header">Fri</div>' +
+               '<div class="cal-day-header">Sat</div>';
+
+    // Empty cells before first day
+    for (var i = 0; i < firstDay; i++) {
+      html += '<div class="cal-day cal-empty"></div>';
+    }
+
+    var todayStr = now.getFullYear() + '-' + pad(now.getMonth()+1) + '-' + pad(now.getDate());
+
+    for (var d = 1; d <= daysInMonth; d++) {
+      var dateStr = year + '-' + pad(month + 1) + '-' + pad(d);
+      var isToday = (dateStr === todayStr) ? ' cal-today' : '';
+      var dayEvents = eventsByDate[dateStr] || [];
+      html += '<div class="cal-day' + isToday + '">';
+      html += '<span class="cal-day-num">' + d + '</span>';
+      dayEvents.forEach(function(e) {
+        var cls = e.status === 'completed' ? 'cal-event-done' : 'cal-event-' + e.priority;
+        html += '<div class="cal-event ' + cls + '" data-id="' + e.id + '">' + e.title + '</div>';
+      });
+      html += '</div>';
+    }
+
+    grid.innerHTML = html;
+
+    // Attach click handlers
+    grid.querySelectorAll('.cal-event').forEach(function(el) {
+      el.addEventListener('click', function() {
+        var id = parseInt(this.dataset.id);
+        var ev = EVENTS.find(function(e){ return e.id === id; });
+        if (!ev) return;
+        var subjectMatch = ev.title.match(/\[(.+?)\]/);
+        document.getElementById('modalTitle').textContent   = ev.title;
+        document.getElementById('modalSubject').textContent = '📚 ' + (ev.subject || (subjectMatch ? subjectMatch[1] : ev.title));
+        document.getElementById('modalDate').textContent    = '📅 Due: ' + ev.start;
+        document.getElementById('modalStatus').textContent  = '📌 Status: ' + ev.status.replace('_',' ');
+        document.getElementById('modalEdit').href           = '/assignments/' + id + '/edit';
+        document.getElementById('eventModal').style.display = 'flex';
+      });
+    });
+  }
+
+  document.getElementById('prevMonth').addEventListener('click', function() {
+    currentMonth--;
+    if (currentMonth < 0) { currentMonth = 11; currentYear--; }
+    renderCalendar(currentYear, currentMonth);
+  });
+
+  document.getElementById('nextMonth').addEventListener('click', function() {
+    currentMonth++;
+    if (currentMonth > 11) { currentMonth = 0; currentYear++; }
+    renderCalendar(currentYear, currentMonth);
+  });
+
+  document.getElementById('modalClose').addEventListener('click', function() {
+    document.getElementById('eventModal').style.display = 'none';
+  });
+  document.getElementById('eventModal').addEventListener('click', function(e) {
+    if (e.target === this) this.style.display = 'none';
+  });
+
+  renderCalendar(currentYear, currentMonth);
+})();
+</script>
+{% endblock %}

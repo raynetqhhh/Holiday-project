@@ -1,0 +1,92 @@
+{% extends "base.html" %}
+{% block title %}Progress – Study Planner{% endblock %}
+{% block content %}
+<div class="page-header">
+  <h1>📊 Progress Tracker</h1>
+</div>
+
+<!-- Overall -->
+<div class="card text-center">
+  <h2>Overall Completion</h2>
+  <div class="big-percent">{{ overall }}%</div>
+  <div class="progress-bar-wrapper">
+    <div class="progress-bar" style="width: {{ overall }}%">{{ overall }}%</div>
+  </div>
+  <p>{{ completed }} of {{ total }} assignments completed</p>
+</div>
+
+<!-- By subject -->
+<div class="card">
+  <h2>By Subject</h2>
+  {% if subjects %}
+    {% for s in subjects %}
+    <div class="subject-progress">
+      <div class="subject-row">
+        <span class="subject-name">{{ s.name }}</span>
+        <span class="subject-stats">{{ s.done }}/{{ s.total }} &nbsp; <strong>{{ s.pct }}%</strong></span>
+      </div>
+      <div class="progress-bar-wrapper">
+        <div class="progress-bar {% if s.pct == 100 %}pb-done{% elif s.pct >= 50 %}pb-mid{% else %}pb-low{% endif %}"
+             style="width: {{ s.pct }}%">
+          {% if s.pct > 10 %}{{ s.pct }}%{% endif %}
+        </div>
+      </div>
+    </div>
+    {% endfor %}
+  {% else %}
+    <p class="empty-state">No assignments yet.</p>
+  {% endif %}
+</div>
+
+<!-- By priority -->
+<div class="two-col">
+  <div class="card">
+    <h2>By Priority</h2>
+    {% for p in ['high', 'medium', 'low'] %}
+      {% if by_priority.get(p) %}
+        {% set d = by_priority[p] %}
+        {% set pct = (d.done / d.total * 100) | round | int %}
+      <div class="subject-progress">
+        <div class="subject-row">
+          <span class="badge badge-{{ p }}">{{ p }}</span>
+          <span>{{ d.done }}/{{ d.total }} ({{ pct }}%)</span>
+        </div>
+        <div class="progress-bar-wrapper">
+          <div class="progress-bar" style="width: {{ pct }}%"></div>
+        </div>
+      </div>
+      {% endif %}
+    {% endfor %}
+  </div>
+
+  <!-- Weekly completion -->
+  <div class="card">
+    <h2>Weekly Completion</h2>
+    {% if weekly %}
+    <table class="simple-table">
+      <thead>
+        <tr><th>Week</th><th>Total</th><th>Done</th><th>%</th></tr>
+      </thead>
+      <tbody>
+        {% for w in weekly %}
+          {% set wpct = (w.done / w.total * 100) | round | int if w.total else 0 %}
+          <tr>
+            <td>{{ w.week }}</td>
+            <td>{{ w.total }}</td>
+            <td>{{ w.done }}</td>
+            <td>
+              <div class="mini-bar-wrap">
+                <div class="mini-bar" style="width:{{ wpct }}%"></div>
+                <span>{{ wpct }}%</span>
+              </div>
+            </td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+    {% else %}
+      <p class="empty-state">No data yet.</p>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}
