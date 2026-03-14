@@ -1,0 +1,64 @@
+{% extends "base.html" %}
+{% block title %}{{ action }} Assignment – Study Planner{% endblock %}
+{% block content %}
+<div class="page-header">
+  <h1>{{ action }} Assignment</h1>
+  <a href="{{ url_for('assignments') }}" class="btn btn-outline">← Back</a>
+</div>
+
+<div class="form-card">
+  <form method="POST" novalidate>
+    <div class="form-group">
+      <label for="title">Title *</label>
+      <input id="title" name="title" type="text" class="form-control"
+             value="{{ form.get('title', '') if form else '' }}" placeholder="e.g. Maths Chapter 5 Review" required />
+    </div>
+    <div class="form-group">
+      <label for="subject">Subject *</label>
+      <input id="subject" name="subject" type="text" class="form-control"
+             value="{{ form.get('subject', '') if form else '' }}" placeholder="e.g. Mathematics" required list="subjects-list" />
+      <datalist id="subjects-list">
+        <option value="Mathematics">
+        <option value="Physics">
+        <option value="Chemistry">
+        <option value="Biology">
+        <option value="History">
+        <option value="Geography">
+        <option value="English">
+        <option value="Computer Science">
+      </datalist>
+    </div>
+    <div class="form-group">
+      <label for="description">Description</label>
+      <textarea id="description" name="description" class="form-control" rows="3"
+                placeholder="Optional notes…">{{ form.get('description', '') if form else '' }}</textarea>
+    </div>
+    <div class="form-row">
+      <div class="form-group">
+        <label for="due_date">Due Date *</label>
+        <input id="due_date" name="due_date" type="date" class="form-control"
+               value="{{ form.get('due_date', '') if form else '' }}" required />
+      </div>
+      <div class="form-group">
+        <label for="priority">Priority</label>
+        <select id="priority" name="priority" class="form-control">
+          <option value="low"    {% if (form.get('priority') if form else '') == 'low'    %}selected{% endif %}>Low</option>
+          <option value="medium" {% if (form.get('priority','medium') if form else 'medium') == 'medium' %}selected{% endif %}>Medium</option>
+          <option value="high"   {% if (form.get('priority') if form else '') == 'high'   %}selected{% endif %}>High</option>
+        </select>
+      </div>
+      {% if action == 'Edit' %}
+      <div class="form-group">
+        <label for="status">Status</label>
+        <select id="status" name="status" class="form-control">
+          <option value="pending"     {% if (form.get('status') if form else '') == 'pending'     %}selected{% endif %}>Pending</option>
+          <option value="in_progress" {% if (form.get('status') if form else '') == 'in_progress' %}selected{% endif %}>In Progress</option>
+          <option value="completed"   {% if (form.get('status') if form else '') == 'completed'   %}selected{% endif %}>Completed</option>
+        </select>
+      </div>
+      {% endif %}
+    </div>
+    <button type="submit" class="btn btn-primary btn-block">{{ action }} Assignment</button>
+  </form>
+</div>
+{% endblock %}
